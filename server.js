@@ -5,31 +5,37 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const users = { student: '1234' };
-const rooms = [
-  { id: 'srv-1', name: 'Grade 8 - Bio & Chem Room', subject: 'Science' },
-  { id: 'srv-2', name: 'Math Final Room B', subject: 'Math' },
-  { id: 'srv-3', name: 'Arabic & Social Squad', subject: 'Arabic Social' }
-];
-const messagesByRoom = {
-  'srv-1': [{ id: 1, sender: 'System', text: 'Entered Grade 8 - Bio & Chem Room', sys: true }],
-  'srv-2': [{ id: 1, sender: 'System', text: 'Entered Math Final Room B', sys: true }],
-  'srv-3': [{ id: 1, sender: 'System', text: 'Entered Arabic & Social Squad', sys: true }]
+const users = {
+  hana: '1234',
+  ysf: '1234'
 };
-let nextMsgId = 100;
+
+const rooms = [
+  { id: 'our-chat', name: 'Our Chat', subject: 'Science', members: 2, limit: 10 }
+];
+
+const messagesByRoom = {
+  'our-chat': [
+    { id: 1, sender: 'System', text: 'Entered Our Chat', sys: true }
+  ]
+};
+
+let nextMsgId = 2;
 
 app.post('/api/signup', (req, res) => {
   const { username, password } = req.body || {};
   if (!username || !password) return res.status(400).json({ error: 'Missing fields' });
-  if (users[username]) return res.status(409).json({ error: 'User exists' });
-  users[username] = String(password);
-  res.json({ ok: true, username });
+  const key = String(username).trim().toLowerCase();
+  if (users[key]) return res.status(409).json({ error: 'User exists' });
+  users[key] = String(password);
+  res.json({ ok: true, username: key });
 });
 
 app.post('/api/login', (req, res) => {
   const { username, password } = req.body || {};
-  if (users[username] && users[username] === String(password)) {
-    return res.json({ ok: true, username });
+  const key = String(username || '').trim().toLowerCase();
+  if (users[key] && users[key] === String(password)) {
+    return res.json({ ok: true, username: key });
   }
   res.status(401).json({ error: 'Invalid login' });
 });
@@ -45,8 +51,9 @@ app.get('/api/rooms', (req, res) => {
 app.post('/api/rooms', (req, res) => {
   const name = String(req.body.name || '').trim();
   const subject = String(req.body.subject || 'Science').trim();
+  const limit = Math.max(2, Math.min(50, Number(req.body.limit) || 10));
   if (!name) return res.status(400).json({ error: 'Room name required' });
-  const room = { id: 'srv-' + Date.now(), name, subject };
+  const room = { id: 'room-' + Date.now(), name, subject, members: 1, limit };
   rooms.unshift(room);
   messagesByRoom[room.id] = [
     { id: nextMsgId++, sender: 'System', text: `Entered ${name}`, sys: true }
@@ -69,7 +76,7 @@ app.post('/api/messages', (req, res) => {
   if (!messagesByRoom[roomId]) messagesByRoom[roomId] = [];
   const msg = {
     id: nextMsgId++,
-    sender: String(sender || 'Student'),
+    sender: String(sender || 'ysf'),
     text: clean
   };
   messagesByRoom[roomId].push(msg);
