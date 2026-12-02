@@ -24,7 +24,6 @@
     };
     const svgIcon = (name, extraStyle = '') => `<span style="display:inline-flex;align-items:center;justify-content:center;${extraStyle}">${SVG_ICONS[name] || ''}</span>`;
 
-    // --- Backend HTTP Helpers ---
     async function apiSignup(username, password) {
         const res = await fetch(`${API_BASE}/api/signup`, {
             method: 'POST',
@@ -256,7 +255,7 @@
     let state = {
         isLoggedIn: false,
         currentUser: null,
-        activeTab: 'user', // 'user' | 'servers' | 'settings'
+        activeTab: 'user',
         isMinimized: false,
         isHidden: false,
         selectedSubject: 'Science',
@@ -267,8 +266,8 @@
         joiningTarget: null,
         countdownTimer: null,
         countdownVal: 5,
-        chatRole: 'questioner', // 'questioner' | 'answerer' | 'typing'
-        openPicker: null, // null | 'P' | 'Q' | 'T' | 'S' | 'M' | 'TF'
+        chatRole: 'questioner',
+        openPicker: null,
         pickedP: null,
         pickedQ: null,
         pickedT: null,
@@ -635,7 +634,6 @@
         else if (state.activeTab === 'settings') renderSettingsView();
     }
 
-    // 1. USER AUTH VIEW
     let authMode = 'login';
     function renderUserView() {
         if (state.isLoggedIn) {
@@ -674,7 +672,7 @@
                     ${authMode === 'login' ? 'Login' : 'Register'}
                 </button>
                 <div style="text-align:center;font-size:9px;color:#1e293b;">
-                    ${authMode === 'login' ? `No account? <span id="switch-auth" style="color:#0f172a;cursor:pointer;text-decoration:underline;font-weight:800;">Register</span>` 
+                    ${authMode === 'login' ? `No account? <span id="switch-auth" style="color:#0f172a;cursor:pointer;text-decoration:underline;font-weight:800;">Register</span>`
                                            : `Have an account? <span id="switch-auth" style="color:#0f172a;cursor:pointer;text-decoration:underline;font-weight:800;">Login</span>`}
                 </div>
             </div>
@@ -716,7 +714,6 @@
         };
     }
 
-    // 2. CHAT ROOMS VIEW
     function startJoiningServer(serverObj) {
         stopActivePolling();
         resetPickedValues();
@@ -940,7 +937,6 @@
         };
     }
 
-    // INDEPENDENT COMPACT CHAT ROOM
     function scrollFeedToBottom(feedEl) {
         const target = feedEl || viewContainer.querySelector('#chat-feed');
         if (!target) return;
@@ -1169,7 +1165,6 @@
         };
     }
 
-    // 3. SETTINGS VIEW
     function renderSettingsView() {
         const currentCfg = SUBJECT_SETS[state.selectedSubject] || SUBJECT_SETS['Science'];
         viewContainer.innerHTML = `
